@@ -1,177 +1,1246 @@
-# Aqua Shine Car Wash: Online Booking
+# \# Aqua Shine Car Wash — Full-Stack Booking \& Management System
 
-Customer website, WhatsApp booking confirmation, and an admin dashboard for **Aqua Shine Car Wash, Kochi**.
+# 
 
-```
-aqua-shine-car-wash/
-├── frontend/          React + Vite + TypeScript + Tailwind (customer site and admin dashboard)
-├── backend/           Java 17 + Spring Boot 3 + Spring Data JPA + Spring Security
-└── database/          MySQL setup script
-```
+# A full-stack car wash booking and management application designed for Aqua Shine Car Wash, Kochi, Kerala. The application provides a customer-facing booking website, a seven-step booking process, WhatsApp booking confirmation and an administrative dashboard for managing business operations.
 
----
+# 
 
-## 1. What you need (Windows 11)
+# \## Project Overview
 
-| Tool | Version | Download |
-|------|---------|----------|
-| JDK | 17 or newer (Temurin recommended) | https://adoptium.net |
-| Maven | 3.9+ | https://maven.apache.org/download.cgi (or `winget install Apache.Maven`) |
-| Node.js | 20 LTS or newer | https://nodejs.org |
-| MySQL Server | 8.0+ (with MySQL Workbench, optional) | https://dev.mysql.com/downloads/installer/ |
-| Git | any recent | https://git-scm.com |
+# 
 
-Check your installs in PowerShell:
+# Aqua Shine Car Wash simplifies the vehicle cleaning appointment process by allowing customers to select their vehicle type, choose services, check available time slots and create bookings online.
 
-```powershell
-java -version
-mvn -version
-node -v
-npm -v
-```
+# 
 
----
+# The administrative dashboard allows administrators to manage bookings, service pricing, business hours, availability and booking statuses.
 
-## 2. Create the database
+# 
 
-1. Open **MySQL Workbench** (or the `mysql` command line) as root.
-2. Open `database\create_database.sql` and **change the password** on the `CREATE USER` line.
-3. Run the script. It creates the `aqua_shine` database and a limited user `aqua_app`.
+# This project demonstrates full-stack application development, REST API integration, relational database management, business logic validation and software quality assurance.
 
----
+# 
 
-## 3. Configure secrets (environment variables)
+# \## Key Features
 
-Secrets are never written into source files. Set them in the **same PowerShell window** you use to start the backend:
+# 
 
-```powershell
-$env:DB_USERNAME = "aqua_app"
-$env:DB_PASSWORD = "the-password-you-set-in-step-2"
-$env:DB_URL      = "jdbc:mysql://localhost:3306/aqua_shine?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata&characterEncoding=utf8"
+# \### Customer Website
 
-# First admin account. Used only when no admin exists yet. Use 12+ characters.
-$env:ADMIN_USERNAME = "admin"
-$env:ADMIN_PASSWORD = "A-Long-Strong-Passphrase-2026"
-```
+# 
 
-To make these permanent, add them under *Settings → System → About → Advanced system settings → Environment Variables*.
+# \- Modern and responsive user interface
 
----
+# \- Seven-step online booking process
 
-## 4. Run the backend
+# \- Multiple vehicle categories
 
-```powershell
-cd backend
-mvn spring-boot:run
-```
+# \- Car wash service selection
 
-On first start the app creates the tables, the default settings, and 5 starter services. It listens on **http://localhost:8080**.
+# \- Dynamic service pricing
 
-Quick check (in a second PowerShell window):
+# \- Available date and time slot selection
 
-```powershell
-curl.exe http://localhost:8080/api/services
-```
+# \- Customer information collection
 
----
+# \- Booking confirmation page
 
-## 5. Run the frontend
+# \- Unique booking reference
 
-In a new PowerShell window:
+# \- WhatsApp booking message generation
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+# \- Server-side booking validation
 
-Open **http://localhost:5173**. The Vite dev server forwards `/api` requests to the backend, so no CORS setup is needed.
+# 
 
-- Customer site: http://localhost:5173
-- Admin login: http://localhost:5173/admin
+# \### Admin Dashboard
 
-To build a production bundle: `npm run build` (output in `frontend\dist`).
+# 
 
----
+# \- Secure administrator authentication
 
-## 6. Things you must replace before going live
+# \- Dashboard statistics
 
-Every placeholder is marked in the code and listed here.
+# \- Booking management
 
-| What | Where | How to change |
-|------|-------|---------------|
-| **Business WhatsApp number** (currently `910000000000`) | Admin → *Schedule & Settings* | Enter it with country code, e.g. `919876543210` |
-| **Service prices** (placeholder values) | Admin → *Services & Prices* | Edit and save each service |
-| **Business name, address, phone, email** | `frontend/src/components/Layout.tsx`, `frontend/src/pages/Home.tsx` | Replace the `PLACEHOLDER` text |
-| **Customer reviews** (sample text) | `frontend/src/lib/content.ts` | Replace with real, permission-cleared reviews |
-| **Special offers** (sample text) | `frontend/src/lib/content.ts` | Replace with real offers |
-| **Car photos** | `frontend/public/images/hero.jpg` and `frontend/public/images/services/*.jpg` | Add your own photos. Missing images fall back to a styled placeholder. Only use photos you have rights to. |
-| **Admin password** | Environment variable | The `ADMIN_PASSWORD` value only creates the first admin. To change it later, see section 9. |
+# \- Booking search and filtering
 
----
+# \- Booking status management
 
-## 7. How the booking system protects against double bookings
+# \- Service and price management
 
-- **Slots are calculated on the server** from business hours, slot length, service length, break time, working days, holidays, and the maximum number of simultaneous bookings.
-- **Every booking write takes a database lock** on the settings row (`SELECT ... FOR UPDATE`). Two customers booking at the same moment are processed one after the other, and the second one is told the slot was just taken.
-- **Prices are calculated on the server** from the service price and the vehicle multiplier (Hatchback 1.00, Sedan 1.10, SUV 1.25, Luxury 1.50). The price sent by the browser is never trusted.
-- **Past dates and dates more than 60 days ahead are rejected**, as are non-working days and unavailable dates.
-- **WhatsApp:** the confirmation page opens a `wa.me` link with the booking details pre-filled. The booking is only confirmed when the customer presses **Send** in WhatsApp. The app never sends WhatsApp messages on its own.
+# \- Business hours configuration
 
----
+# \- Working day configuration
 
-## 8. API overview
+# \- Holiday and unavailable date management
 
-| Method | Path | Who | Purpose |
-|--------|------|-----|---------|
-| GET | `/api/services` | public | Active services and prices |
-| GET | `/api/booking-options` | public | Hours, slot length, working days, vehicle types, WhatsApp number |
-| GET | `/api/availability?date=YYYY-MM-DD&serviceId=1` | public | Free start times |
-| POST | `/api/bookings` | public | Create a booking (returns the booking ID) |
-| GET | `/api/admin/me` | admin | Check login |
-| GET | `/api/admin/dashboard` | admin | Counts and revenue |
-| GET | `/api/admin/bookings?status=&date=&q=` | admin | Search and filter bookings |
-| PATCH | `/api/admin/bookings/{id}/status` | admin | Change status (Pending, Confirmed, Completed, Cancelled) |
-| GET / PUT | `/api/admin/services[/{id}]` | admin | View and edit services and prices |
-| GET / PUT | `/api/admin/settings` | admin | Hours, slots, breaks, working days, WhatsApp number |
-| GET / POST / DELETE | `/api/admin/unavailable-dates[/{id}]` | admin | Holidays and closures |
+# \- Break time configuration
 
-Admin calls use HTTP Basic authentication. The browser stores the credentials in `sessionStorage` for the current tab only.
+# \- WhatsApp number configuration
 
----
+# \- Revenue overview
 
-## 9. Changing the admin password
+# 
 
-The first admin is created only when the `admin_users` table is empty. To change a password, either:
+# \### Booking Management
 
-- run this in MySQL Workbench after generating a BCrypt hash, or
-- delete the admin row (`DELETE FROM admin_users;`), set a new `ADMIN_PASSWORD`, and restart the backend.
+# 
 
-A password-change screen is a sensible next feature.
+# \- Server-side availability calculation
 
----
+# \- Double-booking prevention using database locking
 
-## 10. Verification checklist
+# \- Dynamic pricing based on vehicle type
 
-Run through these after setup:
+# \- Past date validation
 
-- [ ] Customer can open the home page, services page, and booking page on a phone and a laptop.
-- [ ] A booking can be completed from vehicle selection through to the confirmation page.
-- [ ] The booked time disappears from the slot list when you refresh (or book the same slot in a second browser).
-- [ ] Past dates and dates beyond 60 days cannot be selected.
-- [ ] The **Send Confirmation on WhatsApp** button opens WhatsApp with the message filled in.
-- [ ] The booking appears in MySQL: `SELECT booking_code, status, price FROM aqua_shine.bookings;`
-- [ ] Admin login works with the wrong password (rejected) and the right password (accepted).
-- [ ] In admin, changing a booking status to Cancelled frees its slot for customers.
-- [ ] Changing a service price in admin shows up on the services page.
+# \- Maximum advance booking period of 60 days
 
----
+# \- Non-working day validation
 
-## 11. Known limitations and next steps
+# \- Configurable simultaneous booking capacity
 
-- **Backend not compiled in the build environment.** The sandbox used to create this project could not download Maven dependencies. Run `mvn clean package` on your machine first and send any errors you see.
-- **No automated tests are included yet.** A good next step is a `BookingServiceTest` with H2 (already in `pom.xml`) covering double-booking and break-time rules.
-- Admin login is HTTP Basic. Use HTTPS in production (for example, behind Nginx or Caddy).
-- No login rate limiting yet.
-- Payments are not taken online. Final payment is at the car wash.
-- Bookings are created as **Pending**. An admin confirms them after the customer sends the WhatsApp message.
+# \- Pending, Confirmed, Completed and Cancelled booking statuses
+
+# 
+
+# \## Technology Stack
+
+# 
+
+# | Category | Technology |
+
+# |---|---|
+
+# | Frontend | React |
+
+# | Programming Language | TypeScript |
+
+# | Styling | Tailwind CSS |
+
+# | Frontend Build Tool | Vite |
+
+# | Backend | Spring Boot 3 |
+
+# | Backend Language | Java 17+ |
+
+# | Database | MySQL 8 |
+
+# | ORM | Spring Data JPA, Hibernate |
+
+# | Security | Spring Security |
+
+# | Password Hashing | BCrypt |
+
+# | API Architecture | REST API |
+
+# | Build Management | Maven, npm |
+
+# | Version Control | Git |
+
+# | Source Code Hosting | GitHub |
+
+# | External Integration | WhatsApp |
+
+# 
+
+# \## Project Structure
+
+# 
+
+# ```
+
+# aqua-shine-car-wash/
+
+# ├── frontend/
+
+# │   ├── src/
+
+# │   │   ├── components/
+
+# │   │   ├── lib/
+
+# │   │   ├── pages/
+
+# │   │   ├── App.tsx
+
+# │   │   ├── main.tsx
+
+# │   │   └── types.ts
+
+# │   ├── package.json
+
+# │   └── vite.config.ts
+
+# ├── backend/
+
+# │   ├── src/main/java/
+
+# │   │   └── com/aquashine/booking/
+
+# │   │       ├── config/
+
+# │   │       ├── domain/
+
+# │   │       ├── dto/
+
+# │   │       ├── exception/
+
+# │   │       ├── repository/
+
+# │   │       ├── service/
+
+# │   │       └── web/
+
+# │   ├── src/main/resources/
+
+# │   │   └── application.properties
+
+# │   └── pom.xml
+
+# ├── database/
+
+# │   └── create\_database.sql
+
+# ├── .gitignore
+
+# └── README.md
+
+# ```
+
+# 
+
+# \## System Architecture
+
+# 
+
+# ```
+
+# Customer / Administrator
+
+# &#x20;          |
+
+# &#x20;          v
+
+# React + TypeScript Frontend
+
+# &#x20;          |
+
+# &#x20;          | REST API / HTTP
+
+# &#x20;          v
+
+# Spring Boot Backend
+
+# &#x20;          |
+
+# &#x20;          v
+
+# Service and Business Logic
+
+# &#x20;          |
+
+# &#x20;          v
+
+# Spring Data JPA / Hibernate
+
+# &#x20;          |
+
+# &#x20;          v
+
+# MySQL Database
+
+# ```
+
+# 
+
+# \## Prerequisites
+
+# 
+
+# Install the following tools before running the application.
+
+# 
+
+# | Tool | Required Version | Download |
+
+# |---|---|---|
+
+# | Java JDK | 17 or newer | https://adoptium.net |
+
+# | Maven | 3.9+ | https://maven.apache.org/download.cgi |
+
+# | Node.js | 20 or newer | https://nodejs.org |
+
+# | MySQL Server | 8.0+ | https://dev.mysql.com/downloads/installer/ |
+
+# | Git | Recent version | https://git-scm.com |
+
+# 
+
+# Verify the installations:
+
+# 
+
+# ```bash
+
+# java -version
+
+# mvn -version
+
+# node -v
+
+# npm -v
+
+# git --version
+
+# ```
+
+# 
+
+# \## Installation and Setup
+
+# 
+
+# \### 1. Clone the Repository
+
+# 
+
+# ```bash
+
+# git clone https://github.com/akhineshks/aqua-shine-car-wash.git
+
+# cd aqua-shine-car-wash
+
+# ```
+
+# 
+
+# Repository access is required if the repository is private.
+
+# 
+
+# \### 2. Configure the MySQL Database
+
+# 
+
+# Open MySQL Workbench or the MySQL command-line client using an account with the required administrative privileges.
+
+# 
+
+# Open:
+
+# 
+
+# ```
+
+# database/create\_database.sql
+
+# ```
+
+# 
+
+# Replace the password placeholder with a strong, unique password before executing the script.
+
+# 
+
+# The script creates:
+
+# 
+
+# \- Database: `aqua\_shine`
+
+# \- Database user: `aqua\_app`
+
+# 
+
+# The database user receives privileges limited to the application database.
+
+# 
+
+# Do not commit your actual database password to Git.
+
+# 
+
+# \### 3. Configure Environment Variables
+
+# 
+
+# Sensitive configuration values are supplied through environment variables.
+
+# 
+
+# \#### Windows Command Prompt
+
+# 
+
+# ```cmd
+
+# set "DB\_USERNAME=aqua\_app"
+
+# set "DB\_PASSWORD=REPLACE\_WITH\_YOUR\_DATABASE\_PASSWORD"
+
+# set "DB\_URL=jdbc:mysql://localhost:3306/aqua\_shine?useSSL=false\&allowPublicKeyRetrieval=true\&serverTimezone=Asia/Kolkata\&characterEncoding=utf8"
+
+# 
+
+# set "ADMIN\_USERNAME=admin"
+
+# set "ADMIN\_PASSWORD=REPLACE\_WITH\_YOUR\_STRONG\_PASSWORD"
+
+# ```
+
+# 
+
+# \#### Windows PowerShell
+
+# 
+
+# ```powershell
+
+# $env:DB\_USERNAME = "aqua\_app"
+
+# $env:DB\_PASSWORD = "REPLACE\_WITH\_YOUR\_DATABASE\_PASSWORD"
+
+# $env:DB\_URL = "jdbc:mysql://localhost:3306/aqua\_shine?useSSL=false\&allowPublicKeyRetrieval=true\&serverTimezone=Asia/Kolkata\&characterEncoding=utf8"
+
+# 
+
+# $env:ADMIN\_USERNAME = "admin"
+
+# $env:ADMIN\_PASSWORD = "REPLACE\_WITH\_YOUR\_STRONG\_PASSWORD"
+
+# ```
+
+# 
+
+# Important:
+
+# 
+
+# \- Use a strong and unique database password.
+
+# \- The administrator password must contain at least 12 characters.
+
+# \- Administrator environment variables are used to create the initial administrator account when no administrator exists.
+
+# \- Run the backend from the same terminal in which the environment variables were configured.
+
+# \- The example database connection settings are intended for local development.
+
+# \- Never commit actual credentials or environment files to GitHub.
+
+# 
+
+# \### 4. Start the Backend
+
+# 
+
+# From the project root:
+
+# 
+
+# ```bash
+
+# cd backend
+
+# mvn spring-boot:run
+
+# ```
+
+# 
+
+# The backend runs at:
+
+# 
+
+# ```
+
+# http://localhost:8080
+
+# ```
+
+# 
+
+# On the initial startup, the application creates the required database tables, default business settings and starter services.
+
+# 
+
+# Verify the backend API:
+
+# 
+
+# ```bash
+
+# curl.exe http://localhost:8080/api/services
+
+# ```
+
+# 
+
+# \### 5. Start the Frontend
+
+# 
+
+# Open a new terminal from the project root.
+
+# 
+
+# ```bash
+
+# cd frontend
+
+# npm install
+
+# npm run dev
+
+# ```
+
+# 
+
+# The frontend runs at:
+
+# 
+
+# ```
+
+# http://localhost:5173
+
+# ```
+
+# 
+
+# The Vite development server forwards API requests to the backend.
+
+# 
+
+# \### Application URLs
+
+# 
+
+# | Application | URL |
+
+# |---|---|
+
+# | Customer Website | http://localhost:5173 |
+
+# | Admin Login | http://localhost:5173/admin |
+
+# | Backend Server | http://localhost:8080 |
+
+# | Services API | http://localhost:8080/api/services |
+
+# 
+
+# \## Production Build
+
+# 
+
+# \### Frontend
+
+# 
+
+# ```bash
+
+# cd frontend
+
+# npm install
+
+# npm run build
+
+# ```
+
+# 
+
+# The production frontend bundle is generated in:
+
+# 
+
+# ```
+
+# frontend/dist/
+
+# ```
+
+# 
+
+# \### Backend
+
+# 
+
+# ```bash
+
+# cd backend
+
+# mvn clean package
+
+# ```
+
+# 
+
+# The backend build output is generated in:
+
+# 
+
+# ```
+
+# backend/target/
+
+# ```
+
+# 
+
+# Production build verification and public deployment remain separate from local development verification.
+
+# 
+
+# \## Database Design
+
+# 
+
+# The application uses a relational MySQL database.
+
+# 
+
+# | Table | Purpose |
+
+# |---|---|
+
+# | admin\_users | Administrator accounts and password hashes |
+
+# | bookings | Customer booking records |
+
+# | business\_settings | Business configuration and availability rules |
+
+# | customers | Customer information |
+
+# | services | Car wash services and pricing |
+
+# | unavailable\_dates | Holidays and unavailable booking dates |
+
+# | vehicles | Vehicle information |
+
+# 
+
+# The database is managed through Spring Data JPA and Hibernate.
+
+# 
+
+# \## Booking Workflow
+
+# 
+
+# 1\. The customer opens the website.
+
+# 2\. The customer selects the vehicle category and required service.
+
+# 3\. The application retrieves available booking dates and time slots.
+
+# 4\. The customer selects an available appointment.
+
+# 5\. The customer provides the required contact and vehicle information.
+
+# 6\. The backend validates the booking and calculates the final price.
+
+# 7\. The booking is saved and a unique booking reference is generated.
+
+# 8\. The customer can open WhatsApp with a pre-filled booking message.
+
+# 9\. The administrator reviews the booking and manually updates its status.
+
+# 
+
+# The application does not automatically send WhatsApp messages or verify whether the customer has sent a message.
+
+# 
+
+# Bookings remain pending until confirmed by an administrator.
+
+# 
+
+# \## Dynamic Pricing
+
+# 
+
+# The application calculates service pricing on the backend using the selected service price and vehicle multiplier.
+
+# 
+
+# | Vehicle Type | Price Multiplier |
+
+# |---|---|
+
+# | Hatchback | 1.00 |
+
+# | Sedan | 1.10 |
+
+# | SUV | 1.25 |
+
+# | Luxury | 1.50 |
+
+# 
+
+# The backend does not rely on the price supplied by the frontend.
+
+# 
+
+# This helps prevent client-side price manipulation.
+
+# 
+
+# \## Double-Booking Prevention
+
+# 
+
+# The booking system calculates available slots using:
+
+# 
+
+# \- Business opening and closing hours
+
+# \- Service duration
+
+# \- Configured slot duration
+
+# \- Break times
+
+# \- Working days
+
+# \- Holidays
+
+# \- Unavailable dates
+
+# \- Existing bookings
+
+# \- Maximum simultaneous booking capacity
+
+# 
+
+# Booking operations use database locking on the business settings row to reduce concurrency-related booking conflicts.
+
+# 
+
+# The server validates availability again before saving a booking.
+
+# 
+
+# \## REST API Documentation
+
+# 
+
+# \### Public APIs
+
+# 
+
+# | Method | Endpoint | Description |
+
+# |---|---|---|
+
+# | GET | `/api/services` | Retrieve active services and prices |
+
+# | GET | `/api/booking-options` | Retrieve booking configuration |
+
+# | GET | `/api/availability` | Retrieve available appointment slots |
+
+# | POST | `/api/bookings` | Create a customer booking |
+
+# 
+
+# Example availability request:
+
+# 
+
+# ```
+
+# GET /api/availability?date=YYYY-MM-DD\&serviceId=1
+
+# ```
+
+# 
+
+# \### Administrator APIs
+
+# 
+
+# | Method | Endpoint | Description |
+
+# |---|---|---|
+
+# | GET | `/api/admin/me` | Verify administrator authentication |
+
+# | GET | `/api/admin/dashboard` | Retrieve dashboard statistics |
+
+# | GET | `/api/admin/bookings` | Retrieve and filter bookings |
+
+# | PATCH | `/api/admin/bookings/{id}/status` | Update booking status |
+
+# | GET | `/api/admin/services` | Retrieve services |
+
+# | PUT | `/api/admin/services/{id}` | Update service details |
+
+# | GET | `/api/admin/settings` | Retrieve business settings |
+
+# | PUT | `/api/admin/settings` | Update business settings |
+
+# | GET | `/api/admin/unavailable-dates` | Retrieve unavailable dates |
+
+# | POST | `/api/admin/unavailable-dates` | Add an unavailable date |
+
+# | DELETE | `/api/admin/unavailable-dates/{id}` | Remove an unavailable date |
+
+# 
+
+# Administrator endpoints require authentication.
+
+# 
+
+# \## Security Implementation
+
+# 
+
+# The application incorporates the following security measures:
+
+# 
+
+# \- Spring Security authentication
+
+# \- HTTP Basic authentication for administrator API requests
+
+# \- BCrypt password hashing with a cost factor of 12
+
+# \- Environment variable-based credential configuration
+
+# \- Minimum administrator password length validation
+
+# \- Protected administrator API endpoints
+
+# \- Server-side booking validation
+
+# \- Server-side price calculation
+
+# \- Database-level concurrency control
+
+# \- Git exclusion rules for sensitive configuration files and generated dependencies
+
+# 
+
+# Administrator authentication information is stored in browser sessionStorage for the current session.
+
+# 
+
+# HTTPS is required before exposing administrator authentication over a public network.
+
+# 
+
+# Additional production security improvements, including login rate limiting and improved authentication session management, are recommended.
+
+# 
+
+# \## Software Testing and Quality Assurance
+
+# 
+
+# The project provides practical opportunities to apply software testing principles to a full-stack application.
+
+# 
+
+# \### Testing Areas
+
+# 
+
+# \- Functional testing
+
+# \- Smoke testing
+
+# \- Regression testing
+
+# \- User interface testing
+
+# \- Responsive design testing
+
+# \- Positive and negative testing
+
+# \- Boundary value analysis
+
+# \- Form validation testing
+
+# \- REST API testing
+
+# \- Database testing
+
+# \- Authentication testing
+
+# \- Authorization testing
+
+# \- End-to-end booking workflow testing
+
+# \- Business logic validation
+
+# \- Error handling verification
+
+# 
+
+# \### Functional Test Scenarios
+
+# 
+
+# | Test ID | Test Scenario | Expected Result |
+
+# |---|---|---|
+
+# | TC-001 | Open the homepage | Homepage loads successfully |
+
+# | TC-002 | Navigate to the services page | Available services are displayed |
+
+# | TC-003 | Select a vehicle type | Vehicle selection is accepted |
+
+# | TC-004 | Select a car wash service | Service details and pricing are displayed |
+
+# | TC-005 | Select a past booking date | Past date selection is rejected |
+
+# | TC-006 | Select a date beyond 60 days | Invalid advance booking date is rejected |
+
+# | TC-007 | Select an available time slot | Time slot can be selected |
+
+# | TC-008 | Submit incomplete required information | Appropriate validation messages are displayed |
+
+# | TC-009 | Submit valid booking information | Booking is created successfully |
+
+# | TC-010 | Complete the booking workflow | Unique booking reference is displayed |
+
+# | TC-011 | Open WhatsApp confirmation | WhatsApp opens with pre-filled booking details |
+
+# | TC-012 | Login with valid administrator credentials | Administrator dashboard opens |
+
+# | TC-013 | Login with invalid credentials | Authentication is rejected |
+
+# | TC-014 | Access protected APIs without authentication | Unauthorized access is rejected |
+
+# | TC-015 | Update a booking status | Booking status is updated successfully |
+
+# | TC-016 | Cancel an existing booking | Booking capacity becomes available again |
+
+# | TC-017 | Update a service price | Updated pricing appears on the customer website |
+
+# | TC-018 | Add an unavailable date | Bookings are prevented on that date |
+
+# | TC-019 | Exceed simultaneous booking capacity | Additional booking is rejected |
+
+# | TC-020 | Modify pricing through the client request | Server-calculated pricing is used |
+
+# 
+
+# These are documented test scenarios, not a claim that every scenario has been executed or passed.
+
+# 
+
+# \### API Testing Scope
+
+# 
+
+# The REST APIs can be tested using Postman or equivalent API testing tools.
+
+# 
+
+# Recommended verification includes:
+
+# 
+
+# \- HTTP request methods
+
+# \- HTTP response status codes
+
+# \- Request and response bodies
+
+# \- Required field validation
+
+# \- Invalid input handling
+
+# \- Authentication and authorization
+
+# \- Booking availability
+
+# \- Duplicate booking prevention
+
+# \- Server-side pricing
+
+# \- API error responses
+
+# 
+
+# \### Database Verification
+
+# 
+
+# SQL queries can be used to verify booking records, customer information, service pricing and booking status updates.
+
+# 
+
+# Example:
+
+# 
+
+# ```sql
+
+# SELECT booking\_code, status, price
+
+# FROM aqua\_shine.bookings;
+
+# ```
+
+# 
+
+# Additional verification areas include:
+
+# 
+
+# \- Data insertion accuracy
+
+# \- Data integrity
+
+# \- Booking status consistency
+
+# \- Customer and vehicle relationships
+
+# \- Service price updates
+
+# \- Booking availability consistency
+
+# 
+
+# Use test data rather than real customer information when performing database verification.
+
+# 
+
+# \## Local Verification Status
+
+# 
+
+# The Spring Boot backend and React frontend have been successfully launched in a local Windows 11 environment with MySQL connectivity.
+
+# 
+
+# | Component | Status |
+
+# |---|---|
+
+# | Frontend startup | Verified locally |
+
+# | Backend startup | Verified locally |
+
+# | MySQL connectivity | Verified locally |
+
+# | Git repository | Configured |
+
+# | GitHub source code upload | Completed |
+
+# | Comprehensive test execution report | Pending documentation |
+
+# | Automated test suite | Not implemented |
+
+# | Production build verification | Pending |
+
+# | Public deployment | Pending |
+
+# 
+
+# \## Project Screenshots
+
+# 
+
+# Screenshots will be added to demonstrate:
+
+# 
+
+# \- Customer homepage
+
+# \- Services page
+
+# \- Vehicle selection
+
+# \- Seven-step booking workflow
+
+# \- Booking confirmation page
+
+# \- Administrator login
+
+# \- Administrator dashboard
+
+# \- Booking management
+
+# \- Service and pricing management
+
+# 
+
+# Only demonstration data should be used in publicly shared screenshots.
+
+# 
+
+# \## Configuration Before Going Live
+
+# 
+
+# The following placeholder content must be replaced before production deployment.
+
+# 
+
+# | Configuration | Location |
+
+# |---|---|
+
+# | Business WhatsApp number | Admin dashboard settings |
+
+# | Service prices | Admin dashboard services |
+
+# | Business address and contact information | Frontend components and homepage |
+
+# | Customer reviews | Frontend content configuration |
+
+# | Promotional offers | Frontend content configuration |
+
+# | Service and vehicle images | Frontend public images directory |
+
+# | Administrator credentials | Secure environment configuration |
+
+# 
+
+# Use only images and customer reviews for which appropriate permissions have been obtained.
+
+# 
+
+# \## Changing the Administrator Password
+
+# 
+
+# The initial administrator account is created only when the administrator table is empty.
+
+# 
+
+# Changing the `ADMIN\_PASSWORD` environment variable alone does not update an existing administrator account.
+
+# 
+
+# For a disposable local development database, an authorized database administrator can remove the existing test administrator account, configure a new password through environment variables and restart the backend.
+
+# 
+
+# Do not delete production administrator accounts without an appropriate backup and recovery procedure.
+
+# 
+
+# A dedicated secure password-change feature is planned as a future improvement.
+
+# 
+
+# \## Known Limitations
+
+# 
+
+# \- The application is currently configured for local development.
+
+# \- Public production deployment has not been completed.
+
+# \- Automated unit and integration tests are not yet implemented.
+
+# \- Administrator authentication currently uses HTTP Basic authentication.
+
+# \- Login rate limiting is not implemented.
+
+# \- Online payment integration is not available.
+
+# \- WhatsApp messages require manual customer interaction.
+
+# \- Booking confirmation requires manual administrator approval.
+
+# \- Production security and performance testing remain pending.
+
+# 
+
+# \## Future Enhancements
+
+# 
+
+# \- Automated unit testing with JUnit
+
+# \- Integration testing with Spring Boot Test
+
+# \- API automation using Postman and Newman
+
+# \- UI automation using Selenium or Playwright
+
+# \- Performance testing using Apache JMeter
+
+# \- Improved administrator authentication
+
+# \- Login rate limiting
+
+# \- Secure password management
+
+# \- Customer account management
+
+# \- Online payment integration
+
+# \- Automated booking notifications
+
+# \- Advanced reporting and analytics
+
+# \- Cloud deployment
+
+# \- CI/CD integration using GitHub Actions
+
+# 
+
+# \## Developer
+
+# 
+
+# \*\*Akhinesh K S\*\*
+
+# 
+
+# Software Test Engineer | BCA Graduate
+
+# 
+
+# Interested in software quality assurance, manual testing, API testing, database testing, automation testing and full-stack application development.
+
+# 
+
+# \- GitHub: https://github.com/akhineshks
+
+# \- Portfolio: https://akhineshks.github.io/
+
+# 
+
+# \## Project Purpose
+
+# 
+
+# This project was developed as a practical full-stack application to demonstrate application development, database integration, REST API implementation, business logic validation and software testing concepts.
+
+# 
+
+# It serves as a portfolio project for demonstrating technical knowledge and practical software quality assurance skills.
+
+# 
+
+# \## Disclaimer
+
+# 
+
+# This project is intended for educational, demonstration and portfolio purposes. Production deployment requires additional security configuration, testing, infrastructure setup and verification.
+
+# 
+
+# \---
+
+# 
+
+# \*\*Aqua Shine Car Wash — Full-Stack Booking \& Management System\*\*
+
+# 
+
+# Developed by Akhinesh K S.
+
